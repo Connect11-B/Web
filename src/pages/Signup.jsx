@@ -425,7 +425,7 @@ function Signup() {
                                 peer-focus:scale-75
                                 peer-focus:text-[#8965D5]
                                 "
-                                >이름
+                                >학번이름
                             </label>
                             {displayNameError && (
                             <p id="signup-display-name-error" role="alert" className="mt-2 text-sm text-red-500">

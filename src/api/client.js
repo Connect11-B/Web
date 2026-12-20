@@ -1,6 +1,6 @@
 // Axios 공통 설정
 import axios from 'axios'
-import { getAccessToken } from './token.js'
+import { getAccessToken, getSession } from './token.js'
 import { refreshAccessToken } from './session.js'
 
 export const api = axios.create({
@@ -11,6 +11,7 @@ export const api = axios.create({
 api.interceptors.request.use((config) => {
     const token = getAccessToken()
     if (token) {
+        config.sessionId = getSession().sid
         config.headers.Authorization = `Bearer ${token}`
     }
 
@@ -32,7 +33,7 @@ api.interceptors.response.use(
             window.location.origin,
         ).pathname
 
-        if (path.startsWith('/api/v1/auth/')) {
+        if (path.startsWith('/api/v1/auth/') && path !== '/api/v1/auth/logout') {
             throw error
         }
 
@@ -42,7 +43,7 @@ api.interceptors.response.use(
 
         const currentToken = getAccessToken()
 
-        if (!currentToken) {
+        if (!currentToken || originalRequest.sessionId !== getSession().sid) {
             throw error
         }
 
@@ -55,6 +56,7 @@ api.interceptors.response.use(
             await refreshAccessToken()
         }
 
+        if (getSession()?.sid !== originalRequest.sessionId) throw error
         return api(originalRequest)
     },
 )

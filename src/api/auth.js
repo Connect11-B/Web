@@ -14,3 +14,6 @@ export function login(body){
     return api.post('/api/v1/auth/login', body)
 }
 export { refreshAccessToken } from './session.js'
+export function logout() {
+    return api.post('/api/v1/auth/logout', null, { timeout: 10000 })
+}

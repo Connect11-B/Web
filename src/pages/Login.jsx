@@ -11,17 +11,20 @@ import { login } from '../api/auth.js'
 function Login() {
     const navigate = useNavigate()
     const [loginError, setLoginError] = useState('')
-    const { status, retry, markAuthenticated } = useContext(AuthContext)
+    const { status, retry } = useContext(AuthContext)
+
+    const [pending, setPending] = useState(false)
 
     async function handleLogin(event) {
         event.preventDefault()
-        if (status === 'checking') return
+        if (pending || status === 'checking') return
         setLoginError('')
 
         const form = new FormData(event.currentTarget)
         const username = form.get('username').trim()
         const password = form.get('password')
 
+        setPending(true)
         try {
             const { data: responseBody } = await login({ username, password })
             const accessToken = responseBody?.data?.accessToken
@@ -31,11 +34,12 @@ function Login() {
                 return
             }
 
-            setAccessToken(accessToken)
-            markAuthenticated()
-            navigate('/')
+            setAccessToken(accessToken, responseBody.data.user)
+            navigate('/', { replace: true })
         } catch {
             setLoginError('로그인하지 못했어요. 입력값을 확인하고 다시 시도해 주세요.')
+        } finally {
+            setPending(false)
         }
     }
   return(
@@ -57,7 +61,7 @@ function Login() {
                                 <p role="alert">로그인 상태를 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</p>
                                 <button
                                     type="button"
-                                    onClick={retry}
+                                    disabled={pending} onClick={retry}
                                     className="mt-2 cursor-pointer font-semibold text-violet-700 underline underline-offset-4"
                                 >
                                     다시 시도
@@ -135,13 +139,13 @@ function Login() {
                                     </div>
                                 <div className="flex justify-between">
                                     <p className='text-gray-500 text-xs'>비밀번호를 잊으셨나요?</p>
-                                    <Link to="/signup" className="text-[#4C3480] text-xs">계정이 없으신가요?</Link>
+                                    <Link to="/signup" state={{ fromLogin: true }} className="text-[#4C3480] text-xs">계정이 없으신가요?</Link>
                                 </div>
                             </div>
                         </div>
                         <div className="mt-8">
                             {loginError && <p role="alert" className="mb-2 text-sm text-red-500">{loginError}</p>}
-                            <button type="submit" disabled={status === 'checking'} className="w-full rounded-2xl bg-[#8F5DFD] bg-[linear-gradient(44deg,#8F5DFD_0%,#BEA0FF_100%)] py-3 text-white cursor-pointer">로그인</button>
+                            <button type="submit" disabled={pending || status === 'checking'} className="w-full rounded-2xl bg-[#8F5DFD] bg-[linear-gradient(44deg,#8F5DFD_0%,#BEA0FF_100%)] py-3 text-white cursor-pointer">로그인</button>
                         </div>
             </form>
         </div>

@@ -1,67 +1,61 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { AuthContext } from './AuthContext.js'
-import { refreshAccessToken } from '../api/auth.js'
-import { clearAccessToken } from '../api/token.js'
-
-let restorePromise = null
-
-function restoreSession() {
-    if (!restorePromise) {
-        restorePromise = refreshAccessToken().finally(() => {
-            restorePromise = null
-        })
-    }
-
-    return restorePromise
-}
+import { logout as requestLogout, refreshAccessToken } from './auth.js'
+import { clearAccessToken, getSession, subscribeSession } from './token.js'
 
 export default function AuthProvider({ children }) {
-    const [status, setStatus] = useState('checking')
+    const session = useSyncExternalStore(subscribeSession, getSession)
+    const [checking, setChecking] = useState(true)
+    const [restoreError, setRestoreError] = useState(false)
     const [attempt, setAttempt] = useState(0)
+    const [loggingOut, setLoggingOut] = useState(false)
+    const [logoutError, setLogoutError] = useState('')
 
     useEffect(() => {
         let active = true
-
-        async function restore() {
-            try {
-                await restoreSession()
-
-                if (active) {
-                    setStatus('authenticated')
-                }
-            } catch (error) {
-                if (!active) return
-
-                if (error.response?.status === 401) {
-                    clearAccessToken()
-                    setStatus('anonymous')
-                } else {
-                    setStatus('error')
-                }
-            }
-        }
-
-        restore()
-
-        return () => {
-            active = false
-        }
+        refreshAccessToken().catch(error => {
+            if (active) setRestoreError(error.response?.status !== 401)
+        }).finally(() => {
+            if (active) setChecking(false)
+        })
+        return () => { active = false }
     }, [attempt])
 
     function retry() {
-        setStatus('checking')
-        setAttempt((prev) => prev + 1)
+        setChecking(true)
+        setRestoreError(false)
+        setAttempt(prev => prev + 1)
     }
 
+    async function logout() {
+        if (!session || loggingOut) return
+        setRestoreError(false)
+        setLoggingOut(true)
+        setLogoutError('')
+        try {
+            await requestLogout()
+            if (getSession()?.sid === session.sid) clearAccessToken()
+        } catch (error) {
+            if (error.response?.status === 401) {
+                if (getSession()?.sid === session.sid) clearAccessToken()
+            }
+            else setLogoutError('로그아웃하지 못했어요. 다시 시도해 주세요.')
+        } finally {
+            setLoggingOut(false)
+        }
+    }
+
+    const user = session?.user
+    const status = user ? 'authenticated' : checking ? 'checking' : restoreError ? 'error' : 'anonymous'
     return (
-        <AuthContext.Provider
-            value={{
-                status,
-                retry,
-                isAuthenticated: status === 'authenticated',
-                markAuthenticated: () => setStatus('authenticated'),
-            }}
-        >
+        <AuthContext.Provider value={{
+            status,
+            user,
+            isAuthenticated: Boolean(user),
+            isAdmin: user?.role === 'ADMIN',
+            isStudent: user?.role === 'STUDENT',
+            retry, logout, loggingOut, logoutError,
+        }}>
             {children}
         </AuthContext.Provider>
     )
