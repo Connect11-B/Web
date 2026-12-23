@@ -4,13 +4,14 @@ import { getAccessToken, getSession } from './token.js'
 import { refreshAccessToken } from './session.js'
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-  withCredentials: true
+  baseURL: import.meta.env.DEV ? '' : import.meta.env.VITE_API_BASE_URL,
+  withCredentials: true,
+  timeout: 15000
 })
 
 api.interceptors.request.use((config) => {
     const token = getAccessToken()
-    if (token) {
+    if (token && !config.skipSession) {
         config.sessionId = getSession().sid
         config.headers.Authorization = `Bearer ${token}`
     }
@@ -24,7 +25,7 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config
 
-        if (!originalRequest || error.response?.status !== 401) {
+        if (!originalRequest || originalRequest.skipSession || originalRequest.skipRefresh || error.response?.status !== 401) {
             throw error
         }
 

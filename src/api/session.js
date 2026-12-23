@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { getSession, clearAccessToken, setAccessToken } from './token.js'
 const sessionApi = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL,
+    baseURL: import.meta.env.DEV ? '' : import.meta.env.VITE_API_BASE_URL,
     withCredentials: true,
     timeout: 10000,
 })

@@ -22,18 +22,24 @@ export function setAccessToken(accessToken, profile) {
     if (!sub || !sid || !['ADMIN', 'STUDENT'].includes(role)) {
         throw new Error('사용자 정보를 확인하지 못했어요.')
     }
-    let name = profile?.name
+    let name = profile?.name ?? profile?.displayName
+    let email = profile?.email
+    let studentNumber = profile?.studentNumber
     try {
         if (profile) {
-            sessionStorage.setItem(profileKey, JSON.stringify({ sub, name }))
+            sessionStorage.setItem(profileKey, JSON.stringify({ sub, name, email, studentNumber }))
         } else {
             const saved = JSON.parse(sessionStorage.getItem(profileKey))
-            if (saved?.sub === sub && typeof saved.name === 'string') name = saved.name
+            if (saved?.sub === sub) {
+                if (typeof saved.name === 'string') name = saved.name
+                email = saved.email
+                studentNumber = saved.studentNumber
+            }
         }
     } catch {
         // 브라우저 저장소가 차단돼도 로그인은 유지한다.
     }
-    session = { accessToken, sid, user: { userId: sub, role, name } }
+    session = { accessToken, sid, user: { userId: sub, role, name, email, studentNumber } }
     listeners.forEach(listener => listener())
 }
 
