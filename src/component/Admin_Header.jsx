@@ -6,7 +6,8 @@ import {
     useRef,
 } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import logo from '../asset/logo.svg'
+import profile from '../asset/profile.png'
+import logo from '../asset/logo.png'
 
 const menus = [
     { name: '물품 관리', path: '/admin/items' },
@@ -92,7 +93,7 @@ export default function AdminHeader() {
                 className="
                     mx-auto flex max-w-7xl flex-wrap
                     items-center justify-between
-                    gap-x-6 gap-y-3 px-6 py-3
+                    gap-x-3 gap-y-3 px-4 py-3 md:px-6
                     lg:h-16 lg:flex-nowrap lg:py-0
                 "
             >
@@ -105,7 +106,7 @@ export default function AdminHeader() {
                     <img
                         src={logo}
                         alt="빌리지"
-                        className="w-32"
+                        className="w-26 md:w-32"
                     />
                 </Link>
 
@@ -121,7 +122,7 @@ export default function AdminHeader() {
                         aria-label="관리자 메뉴"
                         className="
                             relative mx-auto flex w-fit
-                            items-center gap-8 pb-1 lg:gap-10
+                            items-center gap-5 pb-1 sm:gap-8 lg:gap-10
                         "
                     >
                         {menus.map((menu, index) => (
@@ -163,28 +164,10 @@ export default function AdminHeader() {
                 </div>
 
                 <div className="order-2 flex shrink-0 items-center gap-3 lg:order-3">
-                    <span
-                        className="
-                            flex size-9 items-center justify-center
-                            rounded-full border border-gray-300
-                            text-[#351080]
-                        "
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            className="size-6"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            aria-hidden="true"
-                        >
-                            <circle cx="12" cy="7" r="4" />
-                            <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-                        </svg>
-                    </span>
-
-                    <span className="text-[15px]">관리자</span>
+                    <Link className="flex items-center gap-2" aria-label="관리자 프로필" to="/admin/mypage">
+                        <img src={profile} alt="" className="size-9" />
+                        <span className="text-[15px] max-sm:hidden">관리자</span>
+                    </Link>
                     <LogoutButton />
                 </div>
             </div>
