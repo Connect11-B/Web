@@ -1,0 +1,5 @@
+export const primary = 'inline-flex min-h-10 items-center justify-center rounded-lg bg-[#9263f9] px-4 text-sm font-medium text-white hover:bg-[#804eea] disabled:opacity-50'
+export const outline = 'inline-flex min-h-10 items-center justify-center rounded-lg border border-[#9868ff] bg-white px-4 text-sm font-medium text-[#7343df] hover:bg-violet-50 disabled:opacity-50'
+export const secondary = 'inline-flex min-h-10 items-center justify-center rounded-lg border border-[#dedde3] bg-white px-4 text-sm text-[#57525e] hover:bg-gray-50 disabled:opacity-50'
+export const field = 'block w-full min-w-0 rounded-lg border border-[#d8d5df] bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none placeholder:text-gray-400 focus:border-[#9868ff] focus:ring-2 focus:ring-violet-100 read-only:bg-gray-50 disabled:opacity-60'
+export const errorText = 'text-sm text-red-600'
