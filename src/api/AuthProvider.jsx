@@ -1,6 +1,7 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useResource } from './useResource.js'
 import { AuthContext } from './AuthContext.js'
-import { logout as requestLogout, refreshAccessToken } from './auth.js'
+import { getMyProfile, logout as requestLogout, refreshAccessToken } from './auth.js'
 import { clearAccessToken, getSession, subscribeSession } from './token.js'
 
 export default function AuthProvider({ children }) {
@@ -45,7 +46,29 @@ export default function AuthProvider({ children }) {
         }
     }
 
-    const user = session?.user
+    const sid = session?.sid
+    const account = session?.user
+    const userId = account?.userId
+    const loadProfile = useCallback(async signal => {
+        const info = await getMyProfile(signal)
+        if (info.userId != null && String(info.userId) !== String(userId)) {
+            throw new Error('로그인한 계정 정보가 일치하지 않아요.')
+        }
+        return info
+    }, [userId])
+    const profile = useResource(sid ? loadProfile : null)
+    const [edit, setEdit] = useState(null)
+    const user = account && {
+        ...account,
+        name: (edit?.sid === sid ? edit.name : null) ?? profile.data?.displayName ?? account.name,
+        email: profile.data?.email ?? account.email,
+        studentNumber: profile.data?.studentNumber ?? account.studentNumber,
+    }
+
+    function saveName(name) {
+        if (getSession()?.sid === sid) setEdit({ sid, name })
+    }
+
     const status = user ? 'authenticated' : checking ? 'checking' : restoreError ? 'error' : 'anonymous'
     return (
         <AuthContext.Provider value={{
@@ -54,7 +77,7 @@ export default function AuthProvider({ children }) {
             isAuthenticated: Boolean(user),
             isAdmin: user?.role === 'ADMIN',
             isStudent: user?.role === 'STUDENT',
-            retry, logout, loggingOut, logoutError,
+            retry, logout, loggingOut, logoutError, profile, saveName,
         }}>
             {children}
         </AuthContext.Provider>

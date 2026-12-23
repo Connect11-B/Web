@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { sendEmailCode, verifyEmailCode, signup } from '../api/auth.js'
 
 import Flowbg from '../asset/flowbg.svg'
-import Logo from '../asset/logo.svg'
+import Logo from '../asset/logo.png'
 import eye from '../asset/eye.svg'
 import close_eye from '../asset/close_eye.svg'
 
@@ -38,14 +38,14 @@ function Signup() {
     const cannotSendCode = isEmailRequestPending || resendSeconds > 0 || isEmailVerified
     const cannotVerifyCode = !showCode || !verificationId || isEmailRequestPending || isEmailVerified || !/^[0-9]{6}$/.test(code)
     const isPasswordValid =
-        password.length >= 8 &&
-        password.length <= 20 &&
+        password.length >= 10 &&
+        password.length <= 72 &&
         /[A-Za-z]/.test(password) &&
         /[0-9]/.test(password)
     const normalizedDisplayName = displayName.trim().replace(/\s+/g, ' ')
     const isDisplayNameValid = normalizedDisplayName.length >= 1 && normalizedDisplayName.length <= 30
 
-
+    
     //학교 이메일 확인
     function handleEmailChange(event) {
         const value = event.target.value.replace(/[^a-zA-Z0-9@._+-]/g, '')
@@ -60,7 +60,6 @@ function Signup() {
         setEmailError('')
         setCodeError('')
         setSignupError('')
-
     }
 
     //인증번호 확인
@@ -78,7 +77,6 @@ function Signup() {
                 setCodeError('가입에 필요한 인증 토큰을 받지 못했어요.')
                 return
             }
-
             setSignupToken(result.signupToken)
             setVerifiedEmail(schoolEmail)
             setEmailError('')
@@ -148,7 +146,7 @@ function Signup() {
             return
         }
         if (!isPasswordValid) {
-            setPasswordError('비밀번호는 8자 이상, 영문자와 숫자를 모두 포함해 주세요.')
+            setPasswordError('비밀번호는 10~72자, 영문자와 숫자를 모두 포함해 주세요.')
             return
         }
         if (!isDisplayNameValid) {
@@ -175,13 +173,11 @@ function Signup() {
     //재전송 타이머
     useEffect(() => {
         if (resendUntil === 0) return
-
         const timer = setInterval(() => {
             const remaining = Math.max(0, Math.ceil((resendUntil - Date.now()) / 1000))
             setResendSeconds(remaining)
             if (remaining === 0) clearInterval(timer)
         }, 250)
-
         return () => clearInterval(timer)
     }, [resendUntil])
   return(

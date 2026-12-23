@@ -4,7 +4,7 @@ import { useContext, useState } from 'react'
 import { AuthContext } from '../api/AuthContext.js'
 
 import Flowbg from '../asset/flowbg.svg'
-import Logo from '../asset/logo.svg'
+import Logo from '../asset/logo.png'
 
 import { login } from '../api/auth.js'
 
@@ -34,7 +34,11 @@ function Login() {
                 return
             }
 
-            setAccessToken(accessToken, responseBody.data.user)
+            const account = responseBody.data.user
+            setAccessToken(accessToken, {
+                ...account,
+                email: account?.email ?? (username.includes('@') ? username : undefined),
+            })
             navigate('/', { replace: true })
         } catch {
             setLoginError('로그인하지 못했어요. 입력값을 확인하고 다시 시도해 주세요.')
@@ -150,7 +154,7 @@ function Login() {
             </form>
         </div>
     </main>
-
+    
   )
 }
 export default Login

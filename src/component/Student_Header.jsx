@@ -6,13 +6,20 @@ import {
     useRef,
 } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import logo from '../asset/logo.svg'
+import profile from '../asset/profile.png'
+import logo from '../asset/logo.png'
+
+import boxTab from '../asset/ui/boxTab.png'
+import rentalsTab from '../asset/ui/rentalsTab.png'
+import guideTab from '../asset/ui/guideTab.png'
+import inquiryTab from '../asset/ui/inquiryTab.png'
+import userIcon from '../asset/ui/user.png'
 
 const menus = [
-    { name: '물품 대여', path: '/' },
-    { name: '내 대여 현황', path: '/rentals' },
-    { name: '이용 안내', path: '/guide' },
-    { name: '문의', path: '/inquiries' },
+    { name: '물품 대여', path: '/', icon: boxTab },
+    { name: '내 대여 현황', short: '대여 현황', path: '/rentals', icon: rentalsTab },
+    { name: '이용 안내', path: '/guide', icon: guideTab },
+    { name: '문의', path: '/inquiries', icon: inquiryTab },
 ]
 
 export default function StudentHeader() {
@@ -93,7 +100,7 @@ export default function StudentHeader() {
                 className="
                     mx-auto flex max-w-7xl flex-wrap
                     items-center justify-between
-                    gap-x-6 gap-y-3 px-6 py-3
+                    gap-x-6 gap-y-3 px-5 py-3 md:px-6
                     lg:h-16 lg:flex-nowrap lg:py-0
                 "
             >
@@ -106,14 +113,14 @@ export default function StudentHeader() {
                     <img
                         src={logo}
                         alt="빌리지"
-                        className="w-32"
+                        className="w-26 md:w-32"
                     />
                 </Link>
 
-                {/* 메뉴: 작은 화면에서는 아래 줄에 표시 */}
+                {/* 데스크톱 메뉴 */}
                 <div
                     className="
-                        order-3 w-full min-w-0 overflow-x-auto
+                        order-3 hidden w-full min-w-0 overflow-x-auto md:block
                         lg:order-2 lg:w-auto
                     "
                 >
@@ -166,34 +173,23 @@ export default function StudentHeader() {
                 {/* 오른쪽 계정 영역 */}
                 <div className="order-2 flex shrink-0 items-center gap-3 lg:order-3">
                     <Link
-                        to="/mypage"
-                        className="flex items-center gap-3"
+                        to="/mypage" aria-label="마이페이지"
+                        className="flex items-center gap-3 max-md:size-9 max-md:justify-center max-md:rounded-full max-md:border max-md:border-[#d1bfff]"
                     >
-                        <span
-                            className="
-                                flex size-9 items-center justify-center
-                                rounded-full border border-gray-300
-                                text-[#351080]
-                            "
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                className="size-6"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                aria-hidden="true"
-                            >
-                                <circle cx="12" cy="7" r="4" />
-                                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-                            </svg>
-                        </span>
-                        <span className="text-[15px]">마이페이지</span>
+                        <img src={profile} alt="" className="hidden size-9 md:block" />
+                        <img src={userIcon} alt="" className="size-5 md:hidden" />
+                        <span className="hidden text-[15px] md:inline">마이페이지</span>
                     </Link>
-                    <LogoutButton />
+                    <div className="hidden md:block"><LogoutButton /></div>
                 </div>
             </div>
+            <nav aria-label="학생 하단 메뉴" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#ebeaf1] bg-white px-2 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
+                {menus.map(menu => <NavLink key={menu.path} to={menu.path} end={menu.path === '/'}
+                    className="flex h-[65px] flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#74747e] aria-[current=page]:font-bold aria-[current=page]:text-[#905bff]">
+                    <span aria-hidden="true" className="size-6 bg-current mask-contain mask-no-repeat" style={{ maskImage: 'url(' + menu.icon + ')' }} />
+                    {menu.short || menu.name}
+                </NavLink>)}
+            </nav>
         </header>
     )
 }

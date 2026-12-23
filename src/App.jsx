@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import './App.css'
 
 import AuthProvider from './api/AuthProvider.jsx'
@@ -48,19 +48,22 @@ function AppRoutes() {
         <Route path="/admin" element={<RequireRole role="ADMIN" />}>
           <Route index element={<Navigate to="items" replace />} />
           <Route path="items" element={<AdminItems />} />
+          <Route path="mypage" element={<MyPage />} />
           <Route path="rentals" element={<AdminRentals />} />
           <Route path="inquiries" element={<AdminInquiries />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
