@@ -71,6 +71,8 @@ export default function PasswordDialog({ email, onClose, onSaved }) {
     const step = token ? 'password' : verificationId ? 'code' : email ? 'sending' : 'email'
     return <Modal title="비밀번호 변경" busy={busy} onClose={onClose}>
         <form onSubmit={submit} className="grid gap-4">
+            {/* 단계가 바뀔 때마다 key가 바뀌어 새 단계가 옆에서 밀려 들어온다. */}
+            <div key={step} className="step-in grid gap-4">
             {step === 'password' && <>
                 <label>새 비밀번호<input className={field} type="password" name="password" required minLength={10} maxLength={72} autoComplete="new-password" placeholder="영문과 숫자 포함 10~72자" /></label>
                 <label>새 비밀번호 확인<input className={field} type="password" name="confirm" required autoComplete="new-password" /></label>
@@ -86,6 +88,7 @@ export default function PasswordDialog({ email, onClose, onSaved }) {
                 <p className="text-sm text-neutral-600">가입 이메일을 확인하지 못했어요. 가입한 이메일을 입력해 주세요.</p>
                 <label>가입 이메일<input className={field} type="email" name="email" required autoComplete="email" /></label>
             </>}
+            </div>
             {error && <p role="alert" className="text-red-600">{error}</p>}
             {step === 'sending'
                 ? !busy && <button type="button" className={primary} onClick={() => send(email)}>인증번호 다시 보내기</button>
