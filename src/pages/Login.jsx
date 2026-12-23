@@ -37,7 +37,8 @@ function Login() {
             const account = responseBody.data.user
             setAccessToken(accessToken, {
                 ...account,
-                email: account?.email ?? (username.includes('@') ? username : undefined),
+                // 로그인 아이디는 가입 이메일이므로 서버가 이메일을 주지 않으면 이 값을 쓴다.
+                email: account?.email ?? (username.includes('@') ? username.trim().toLowerCase() : undefined),
             })
             navigate('/', { replace: true })
         } catch {

@@ -1,5 +1,6 @@
 let session = null
 const listeners = new Set()
+// 로그인한 가입 이메일·이름은 새 탭과 새로고침에서도 보이도록 이 기기에 보관하고, 로그아웃 시 지운다.
 const profileKey = 'village.profile'
 
 export function getAccessToken() {
@@ -27,9 +28,9 @@ export function setAccessToken(accessToken, profile) {
     let studentNumber = profile?.studentNumber
     try {
         if (profile) {
-            sessionStorage.setItem(profileKey, JSON.stringify({ sub, name, email, studentNumber }))
+            localStorage.setItem(profileKey, JSON.stringify({ sub, name, email, studentNumber }))
         } else {
-            const saved = JSON.parse(sessionStorage.getItem(profileKey))
+            const saved = JSON.parse(localStorage.getItem(profileKey))
             if (saved?.sub === sub) {
                 if (typeof saved.name === 'string') name = saved.name
                 email = saved.email
@@ -46,7 +47,7 @@ export function setAccessToken(accessToken, profile) {
 export function clearAccessToken() {
     session = null
     try {
-        sessionStorage.removeItem(profileKey)
+        localStorage.removeItem(profileKey)
     } catch {
         // 저장소 접근이 제한된 경우에도 메모리는 비운다.
     }

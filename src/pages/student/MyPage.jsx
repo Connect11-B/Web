@@ -21,6 +21,8 @@ export default function MyPage() {
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
     const [notice, setNotice] = useState('')
+    // 학생 이름은 가입 규칙대로 "학번 4자리 + 이름"(예: 1218홍길동) 한 값으로 다룬다.
+    const label = isAdmin ? '이름' : '학번이름'
     function done(message) {
         if (modal === 'hours') hours.reload()
         setModal(null)
@@ -32,7 +34,8 @@ export default function MyPage() {
         event.preventDefault()
         const name = draft?.trim()
         if (busy || draft == null) return
-        if (!name || name.length > 30) return setError('이름은 공백 정리 후 1~30자로 입력해 주세요.')
+        if (!name || name.length > 30) return setError(label + '은 공백 정리 후 1~30자로 입력해 주세요.')
+        if (!isAdmin && !/^\d{4}\S/.test(name)) return setError('학번 4자리 뒤에 이름을 붙여 입력해 주세요. 예: 1218홍길동')
         setBusy(true)
         setError('')
         setNotice('')
@@ -54,11 +57,11 @@ export default function MyPage() {
             <div className={line}>이메일<span className={output}>{user.email || '—'}</span></div>
             <div className={line}>비밀번호<span aria-label="비밀번호 숨김">************</span></div>
             <button type="button" className={line + ' hover:text-violet-700'} onClick={() => setModal('password')}>비밀번호 변경하기<span>›</span></button>
-            {isAdmin ? <button type="button" className={line + ' hover:text-violet-700'} onClick={() => setModal('hours')}>
+            {isAdmin && <button type="button" className={line + ' hover:text-violet-700'} onClick={() => setModal('hours')}>
                 운영 가능시간 편집<span>{schedule.length === 1 ? period(schedule[0]) : '편집 ›'}</span>
-            </button> : <div className={line}>학번<span className={output}>{user.studentNumber || '—'}</span></div>}
-            <label className={line}>이름<input className={output + ' outline-none'} value={draft ?? user.name ?? ''} required maxLength={30}
-                disabled={busy} placeholder="이름 입력" onChange={e => { setDraft(e.target.value); setNotice(''); setError('') }} /></label>
+            </button>}
+            <label className={line}>{label}<input className={output + ' outline-none'} value={draft ?? user.name ?? ''} required maxLength={30}
+                disabled={busy} placeholder={isAdmin ? '이름 입력' : '예: 1218홍길동'} onChange={e => { setDraft(e.target.value); setNotice(''); setError('') }} /></label>
             {profile.error && <p className="text-xs text-gray-600">최신 프로필을 불러오지 못했어요. <button type="button" className="text-violet-700 underline" onClick={profile.reload}>다시 시도</button></p>}
             {notice && <p role="status" className="text-sm text-violet-700">{notice}</p>}
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
