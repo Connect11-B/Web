@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getCategories, getItem, getItems, itemImageUrl } from '../../api/items.js'
-import MobileBanner from '../../component/MobileBanner.jsx'
 import Pagination from '../../component/Pagination.jsx'
 import Dropdown from '../../component/Dropdown.jsx'
 import RentalDialog from '../../component/RentalDialog.jsx'
@@ -73,7 +72,7 @@ function ItemCard({ item, cache }) {
 
 const sortLabels = { latest: '최신순', oldest: '오래된순', name: '이름순' }
 
-function Results({ query, category, sort, changeSort, page, changePage, reset }) {
+function Results({ query, category, sort, page, changePage, reset }) {
     const [items, setItems] = useState(null)
     const [failed, setFailed] = useState(false)
     const [retry, setRetry] = useState(0)
@@ -101,10 +100,6 @@ function Results({ query, category, sort, changeSort, page, changePage, reset })
 
     return <>
         <p className="sr-only" role="status">검색 결과 {items.length}건, {page}페이지</p>
-        <div className="mb-4 flex items-center justify-between md:hidden">
-            <span className="text-[13px] font-medium text-[#56525c]">전체 {items.length}개</span>
-            <Dropdown options={sortLabels} value={sort} onChange={changeSort} className="w-21" buttonClass="h-8 rounded-lg border-[#dedbe6] px-2" />
-        </div>
         <div className="grid grid-cols-2 gap-3 md:gap-6 min-[901px]:grid-cols-3 min-[901px]:gap-x-[5.5%] min-[901px]:gap-y-[clamp(22px,2.6vw,36px)]">
             {sorted.slice((page - 1) * pageSize, page * pageSize).map(item =>
                 <ItemCard key={item.itemId} item={item} cache={cache} />)}
@@ -141,7 +136,6 @@ export default function Myitem() {
         <title>물품 목록 | 빌리지</title>
         <main className="min-h-[calc(100dvh-65px)] bg-[#fcfbff] pt-[clamp(20px,2.5vw,34px)] pb-15 text-[#19181b] [&_button:enabled]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-3 [&_button:focus-visible]:outline-[#673bc3]">
             <div className="mx-auto w-9/10 max-w-[1200px]">
-                <MobileBanner title="물품 목록" description="필요한 물품을 찾고 대여 신청할 수 있어요" icon={box} />
                 <section className="hidden md:flex h-[clamp(88px,8.2vw,110px)] items-center gap-[clamp(20px,3.5vw,50px)] overflow-hidden rounded-[10px] bg-[#f5f1ff] px-[3%] max-[601px]:gap-3.5 max-[601px]:pl-[6%]">
                     <img src={box} alt="" className="w-[clamp(36px,3.8vw,48px)] drop-shadow-[0_2px_9px_#9868ff70]" />
                     <div><h1 className="text-[clamp(18px,1.65vw,22px)] leading-[1.3] font-bold">물품 목록</h1><p className="text-[13px] text-[#56525c] max-[601px]:text-xs">필요한 물품을 찾고 대여 신청할 수 있어요</p></div>
@@ -171,7 +165,7 @@ export default function Myitem() {
                         onClick={() => { setCategory(value); setPage(1) }}>{value || '전체'}</button>)}
                     {!categories && <button className={filterClass} onClick={() => setCategoryRetry(n => n + 1)}>카테고리 다시 불러오기</button>}
                 </div>
-                <Results changeSort={value => { setSort(value); setPage(1) }} key={JSON.stringify([query, category])} query={query} category={category} sort={sort}
+                <Results key={JSON.stringify([query, category])} query={query} category={category} sort={sort}
                     page={page} reset={reset} changePage={next => {
                         setPage(next)
                         filters.current.scrollIntoView({ block: 'start' })

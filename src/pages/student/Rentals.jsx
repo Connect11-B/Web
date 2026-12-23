@@ -4,14 +4,12 @@ import { getAllRentals } from '../../api/rentals.js'
 import { getItem, itemImageUrl } from '../../api/items.js'
 import { useResource } from '../../api/useResource.js'
 import { fullDate, overdueDays } from '../../utils/dates.js'
-import MobileBanner from '../../component/MobileBanner.jsx'
 import Dropdown from '../../component/Dropdown.jsx'
 import LoadState from '../../component/LoadState.jsx'
 import Footer from '../../component/Footer.jsx'
 import Pagination from '../../component/Pagination.jsx'
 import RentalDetails from '../../component/RentalDetails.jsx'
 import RentalStatus from '../../component/RentalStatus.jsx'
-import clipboard from '../../asset/ui/clipboard.png'
 import next from '../../asset/ui/next.png'
 import box from '../../asset/catalog/box.png'
 
@@ -40,11 +38,9 @@ function RentalItem({ rental, showDetails }) {
         </button>
         <div className="col-span-3 row-start-2 grid gap-1 rounded-xl bg-[#f7f7fa] px-3.5 py-3 text-[13px] md:contents md:text-center">
             <p className="flex justify-between md:block">
-                <span className="text-gray-500 md:hidden">대여일</span>
                 {fullDate(start)}
             </p>
             <p className="flex justify-between md:block">
-                <span className="text-gray-500 md:hidden">반납 예정일</span>
                 <span>{fullDate(rental.expectedReturnDate)}
                     {late > 0 && <strong className="ml-1 font-medium text-red-600 md:ml-0 md:block">{late}일 초과</strong>}
                 </span>
@@ -84,7 +80,6 @@ export default function Rentals() {
         <title>내 대여 현황 | 빌리지</title>
         <main className="min-h-[calc(100dvh-138px)] bg-[#fcfbff] pt-4 pb-7 text-[#1a1920] md:min-h-[calc(100dvh-250px)] md:pt-9 md:pb-10">
             <div className="mx-auto w-9/10 max-w-[1200px]">
-                <MobileBanner title="나의 대여 현황" icon={clipboard} description="현재 대여 중인 물품과 대여 내역을 확인할 수 있어요" />
                 <div className="mb-4 flex items-center justify-between gap-1 md:mb-8">
                     <div className="flex gap-1.5 sm:gap-2" role="group" aria-label="대여 구분">
                         {['대여 중인 물품', '그 외 물품'].map((label, i) =>

@@ -14,7 +14,7 @@ import laptop from '../asset/ui/laptop.png'
 const size = 10
 const control = 'shrink-0 rounded-lg px-2 py-2 text-xs text-violet-700 hover:bg-violet-50 disabled:opacity-50'
 
-function Conversation({ summary, admin, onBack, onUpdate }) {
+function Conversation({ summary, admin, onUpdate }) {
     const { user } = useContext(AuthContext)
     const { inquiryId, authorName, studentNumber } = summary
     const load = useCallback(signal => getInquiry(inquiryId, signal), [inquiryId])
@@ -55,7 +55,6 @@ function Conversation({ summary, admin, onBack, onUpdate }) {
 
     return <div className="flex h-full min-w-0 flex-col p-2.5 sm:p-4">
         <div className="flex items-center gap-1.5">
-            <button className={control + ' md:hidden'} onClick={onBack} aria-label="문의 목록으로 돌아가기">‹ 목록</button>
             <img src={profile} className="size-8 max-sm:hidden" alt="" />
             <h2 className="min-w-0 flex-1 truncate font-medium md:text-lg">{peer} <span className="text-sm text-neutral-500">{admin && studentNumber}</span></h2>
             <button className={control} onClick={refresh} disabled={detail.pending}>새로고침</button>
@@ -100,7 +99,6 @@ export default function InquiryBoard({ admin = false }) {
     const rows = list.data?.items ?? []
     const pages = Math.ceil((list.data?.totalElements ?? 0) / size)
     const active = rows.find(row => row.inquiryId === selected?.inquiryId) ?? selected ?? rows[0]
-    const showChat = selected || compose
     function closeComposer() {
         setCompose(null)
         if (location.state) navigate(location.pathname, { replace: true, state: null })
@@ -114,7 +112,7 @@ export default function InquiryBoard({ admin = false }) {
         <title>{(admin ? '문의 관리' : '문의') + ' | 빌리지'}</title>
         <div className={'grid overflow-hidden bg-white md:h-[clamp(490px,69dvh,740px)] md:grid-cols-[26%_minmax(0,1fr)] md:rounded-[10px] md:border md:border-[#999] ' +
             (admin ? 'h-[calc(100dvh-105px)]' : 'h-[calc(100dvh-139px-env(safe-area-inset-bottom))]')}>
-            <section className={'min-h-0 min-w-0 flex-col md:flex md:border-r md:border-[#aaa] ' + (showChat ? 'hidden' : 'flex')}>
+            <section className="flex min-h-0 min-w-0 flex-col md:border-r md:border-[#aaa]">
                 <div className="flex items-center justify-between gap-1 border-b border-neutral-300 px-4 py-4">
                     <h1 className="text-xl font-medium lg:text-[24px]">문의 목록</h1>
                     {!admin && <button type="button" className={control + ' bg-violet-50'} onClick={() => { setSelected(null); setCompose({}) }}>+ 새 문의</button>}
@@ -136,13 +134,13 @@ export default function InquiryBoard({ admin = false }) {
                     <button className={control} disabled={page >= pages} onClick={() => changePage(page + 1)}>다음</button>
                 </div>}
             </section>
-            <section aria-label="문의 상세" className={'min-h-0 min-w-0 md:block ' + (showChat ? '' : 'hidden')}>
+            <section aria-label="문의 상세" className="min-h-0 min-w-0">
                 {compose && !admin ? <InquiryComposer context={compose} onCancel={closeComposer} onCreated={result => {
                     closeComposer()
                     setPage(1)
                     setSelected(result)
                     list.reload()
-                }} /> : active ? <Conversation key={active.inquiryId} summary={active} admin={admin} onBack={() => setSelected(null)} onUpdate={list.reload} />
+                }} /> : active ? <Conversation key={active.inquiryId} summary={active} admin={admin} onUpdate={list.reload} />
                     : <p className="grid h-full place-items-center text-sm text-neutral-500">{admin ? '확인할 문의를 선택해 주세요.' : '새 문의를 작성하거나 기존 문의를 선택해 주세요.'}</p>}
             </section>
         </div>

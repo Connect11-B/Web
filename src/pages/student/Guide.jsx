@@ -2,11 +2,9 @@ import { getExceptions, getHours } from '../../api/operating.js'
 import { useResource } from '../../api/useResource.js'
 import { fullDate } from '../../utils/dates.js'
 import { groupHours, operations, period, upcoming } from '../../utils/operating.js'
-import MobileBanner from '../../component/MobileBanner.jsx'
 import LoadState from '../../component/LoadState.jsx'
 import Footer from '../../component/Footer.jsx'
 import box from '../../asset/catalog/box.png'
-import time from '../../asset/ui/time.png'
 import clock from '../../asset/ui/clock.png'
 import returns from '../../asset/ui/returns.png'
 import smallReturn from '../../asset/ui/returnSmall.png'
@@ -59,7 +57,6 @@ export default function Guide() {
         <title>이용 안내 | 빌리지</title>
         <main className="min-h-[calc(100dvh-138px)] bg-[#fcfbff] py-4 text-[#1a1920] md:min-h-[calc(100dvh-250px)] md:py-10">
             <div className="mx-auto w-9/10 max-w-[1200px]">
-                <MobileBanner icon={time} title="수령, 반납 시간 안내" description="물품의 수령 및 반납 시간에 대해 안내드려요." />
                 <div className="grid gap-4 md:grid-cols-2 md:gap-[3.3%]">
                     <GuideCard type="PICKUP" resource={hours} />
                     <GuideCard type="RETURN" resource={hours} />

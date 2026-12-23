@@ -55,7 +55,6 @@ export default function RentalDialog({ item, detail, available, label, failed, o
     const { user } = useContext(AuthContext)
     const dialog = useRef(null)
     const canvas = useRef(null)
-    const [applying, setApplying] = useState(false)
     const [signed, setSigned] = useState(false)
     const [pending, setPending] = useState(false)
     const [done, setDone] = useState(false)
@@ -101,15 +100,11 @@ export default function RentalDialog({ item, detail, available, label, failed, o
         if (!pending) onClose()
     }} className="m-auto max-md:h-dvh max-md:max-h-dvh max-md:w-screen max-md:max-w-full max-md:rounded-none max-md:bg-[#fcfbff] max-h-[92dvh] w-[94vw] max-w-[920px] overflow-y-auto overscroll-contain rounded-[10px] bg-white pb-8 text-[#171717] shadow-xl backdrop:bg-black/35">
         <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-5 pt-2">
-            <button type="button" className="text-sm text-violet-700 md:hidden" disabled={pending}
-                onClick={() => { if (!applying || done) onClose(); else setApplying(false); dialog.current.scrollTop = 0 }}>
-                {applying && !done ? <><span aria-hidden="true" className="text-xl text-[#171717]">←</span><span className="sr-only">상세로 돌아가기</span></> : '← 목록'}
-            </button>
             <h2 className="text-lg font-medium">물품 대여</h2>
             <button type="button" aria-label="닫기" disabled={pending} onClick={onClose} className="size-9 text-[34px] leading-none hover:text-violet-600">×</button>
         </header>
         <div className="grid gap-6 px-5 wrap-anywhere md:grid-cols-[1fr_1.07fr] md:gap-5 md:px-[5.5%]">
-            <section className={applying || done ? "max-md:hidden md:pt-6" : "pt-2 md:pt-6"}>
+            <section className="pt-2 md:pt-6">
                 <div className="relative grid aspect-[383/281] place-items-center overflow-hidden rounded-[10px] bg-[#f6f4fb]">
                     <img src={box} alt="" className="w-14 opacity-50" />
                     {detail?.imageUrl && <img className="absolute inset-0 size-full bg-white object-cover" src={itemImageUrl(detail.imageUrl)} alt={item.name}
@@ -131,29 +126,9 @@ export default function RentalDialog({ item, detail, available, label, failed, o
                     <li>학생의 부주의로 파손 또는 분실 시 전액 본인 부담</li>
                     <li>모두가 사용하는 물품이므로 깨끗이 사용 바랍니다.</li>
                 </ul>
-                <div className="sticky bottom-0 mt-5 bg-white py-3 md:hidden">
-                    {failed ? <button className="text-violet-700" onClick={onRetry}>상세 정보 다시 시도</button> :
-                        <button type="button" disabled={!available} onClick={() => { setApplying(true); dialog.current.scrollTop = 0 }}
-                            className="h-12 w-full rounded-xl bg-[#9868ff] font-bold text-white disabled:bg-gray-400">{available ? '대여 신청하기' : label}</button>}
-                </div>
             </section>
-            <section className={'min-w-0 ' + (applying || done ? '' : 'max-md:hidden')}>
-                <div className="mb-5 flex min-w-0 items-center gap-3 rounded-[10px] bg-white p-2.5 shadow-[0_1px_6px_#23194014] md:hidden">
-                    <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f6f4fb]">
-                        <img src={box} alt="" className="w-7 opacity-50" />
-                        {detail?.imageUrl && <img className="absolute inset-0 size-full bg-white object-cover" src={itemImageUrl(detail.imageUrl)} alt=""
-                            referrerPolicy="no-referrer" onError={event => { event.currentTarget.hidden = true }} />}
-                    </span>
-                    <div className="min-w-0">
-                        <div className="flex min-w-0 gap-1 text-[10px]">
-                            <span className="truncate rounded bg-[#e9deff] px-2 py-0.5 text-[#6943bc]">{item.category}</span>
-                            <span data-available={available} className="shrink-0 rounded bg-gray-100 px-2 py-0.5 data-[available=true]:bg-[#e1ffd8]">{label}</span>
-                        </div>
-                        <p className="mt-1 truncate text-sm font-semibold">{item.name}</p>
-                        <p className="truncate text-[11px] text-gray-600">자산번호 {item.assetCode}</p>
-                    </div>
-                </div>
-                <h3 className="mb-1 text-lg max-md:mb-3 max-md:font-semibold">신청<span className="md:hidden"> 정보</span></h3>
+            <section className="min-w-0">
+                <h3 className="mb-1 text-lg max-md:mb-3 max-md:font-semibold">신청</h3>
                 {done ? <p role="status" className="rounded-lg bg-violet-50 p-6">대여 신청이 완료됐어요.</p>
                     : failed ? <button onClick={onRetry} className="text-violet-700">상세 정보 다시 시도</button>
                     : !available ? <p role="status">{detail ? '현재 대여할 수 없는 물품이에요.' : '물품 정보를 확인하고 있어요…'}</p>
